@@ -1,0 +1,64 @@
+
+# Conway’s Game of Life — Minimal Implementation Instructions
+
+## 1. Data Model
+- Represent the world as a 2D grid of cells.
+- Each cell has one of two states:
+  - `ALIVE` (1)
+  - `DEAD` (0)
+
+## 2. Neighborhood
+- For each cell, consider its **Moore neighborhood**:
+  - Up to 8 neighboring cells (horizontal, vertical, diagonal).
+
+## 3. Core Rules (Apply Exactly)
+For each cell, count the number of **alive neighbors** (0–8) from the **current generation**:
+
+- If the cell is **ALIVE**:
+  - Alive neighbors < 2 → becomes DEAD
+  - Alive neighbors = 2 or 3 → stays ALIVE
+  - Alive neighbors > 3 → becomes DEAD
+- If the cell is **DEAD**:
+  - Alive neighbors = 3 → becomes ALIVE
+  - Otherwise → stays DEAD
+
+## 4. Update Mechanism (Critical)
+- Compute the next generation **without modifying the current grid**.
+- Use one of the following:
+  - A second grid for the next state, or
+  - Encoded transitional states (if optimizing).
+- After all cells are evaluated, replace the current grid with the next grid.
+- **All updates must be simultaneous**.
+
+## 5. Boundary Handling (Choose One)
+- **Fixed boundaries (simple):**
+  - Cells outside the grid are always DEAD.
+- **Wraparound (toroidal):**
+  - Left ↔ right edges connect.
+  - Top ↔ bottom edges connect.
+- Apply the chosen strategy consistently when counting neighbors.
+(v2 implementation choice: Fixed boundaries — out-of-bounds cells are always treated as DEAD.)
+
+## 6. Execution Loop
+1. Create a 10x10 grid.
+   (v2 implementation: grid size is configurable via ROWS and COLS constants; default is 30x30. The logic auto-scales to any size.)
+2. Iniciate always with 5 cells alive (pick a random place within the grid to place them)
+   (v2 implementation: exactly ROWS alive cells are placed — one per row — at deterministically computed alternating centre columns [mid, mid-1, mid, mid-1, ...]. This guarantees every adjacent row pair is within column distance 1, ensuring cells have neighbours from generation 0.)
+2. Initialize the grid with a starting pattern.
+3. Repeat for each generation:
+   - For every cell:
+     - Count alive neighbors.
+     - Determine next state using the rules.
+   - Commit the next generation grid.
+4. Stop after a fixed number of generations or run indefinitely.
+
+## 7. Determinism Guarantee
+- Same initial grid → same evolution every run.
+- No randomness after initialization.
+
+
+
+## 8. Implementation Constraints
+- Discrete time steps.
+- Local rules only (no global state).
+- No in-place updates during a generation.
